@@ -1,0 +1,43 @@
+DESIGN C - BOOK CLUB CROSSWORD
+seed=37  requested=20  placed=20  size=17x19
+# = block / unused cell; letters show the actual intersecting entries
+
+#####A#############
+#####Z#####Y#######
+##PILATE###E#######
+#####Z##S##S#######
+##BEHEMOTH#HELLA###
+#####L##R##U#######
+#####L#MARGARITA###
+BERLIOZ#V######B###
+########I###L#BANGA
+####VARENUKHA##D###
+#####F##S#O#T#BOSOI
+MASTER##K#R#U##N###
+#####A##Y#O#N##N###
+#WOLAND###V#S#KAIFA
+#####I####Y#K###V##
+#####U####E#Y###A##
+#####S##LEVI####N##
+
+PLACEMENTS (row, col are zero-based in this trimmed grid)
+01 D AZAZELLO   start=(0,5)
+02 D YESHUA     start=(1,11)
+03 A PILATE     start=(2,2)
+04 D STRAVINSKY start=(3,8)
+05 A BEHEMOTH   start=(4,2)
+06 A HELLA      start=(4,11)
+07 A MARGARITA  start=(6,7)
+08 D ABADONNA   start=(6,15)
+09 A BERLIOZ    start=(7,0)
+10 D LATUNSKY   start=(8,12)
+11 A BANGA      start=(8,14)
+12 A VARENUKHA  start=(9,4)
+13 D AFRANIUS   start=(9,5)
+14 D KOROVYEV   start=(9,10)
+15 A BOSOI      start=(10,14)
+16 A MASTER     start=(11,0)
+17 A WOLAND     start=(13,1)
+18 A KAIFA      start=(13,14)
+19 D IVAN       start=(13,16)
+20 A LEVI       start=(16,8)

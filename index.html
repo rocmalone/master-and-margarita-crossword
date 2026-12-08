@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Master and Margarita — Character Crossword</title>
+  <style>
+    :root {
+      --ink:#121212; --muted:#6b6b6b; --paper:#fff; --wash:#f6f6f4;
+      --rule:#d7d7d4; --blue:#3f6e8f; --blue-soft:#dcebf4; --green:#31735c;
+      --cell:40px;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--wash); font-family: Georgia, 'Times New Roman', serif; }
+    button { font:inherit; }
+    .masthead { height:58px; background:var(--paper); border-bottom:1px solid var(--rule); display:flex; align-items:center; padding:0 24px; gap:22px; }
+    .brand { font-family:Arial, Helvetica, sans-serif; font-weight:800; letter-spacing:-.04em; font-size:18px; white-space:nowrap; }
+    .section { color:var(--muted); font:600 12px Arial, sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+    .mast-spacer { flex:1; }
+    .timer { font:700 14px Arial, sans-serif; letter-spacing:.06em; }
+    .reset { border:0; background:none; text-transform:uppercase; font:700 11px Arial, sans-serif; letter-spacing:.08em; cursor:pointer; padding:10px; }
+    main { max-width:1240px; margin:0 auto; padding:28px 24px 46px; }
+    .intro { display:flex; justify-content:space-between; align-items:end; gap:24px; border-bottom:1px solid var(--rule); padding-bottom:18px; margin-bottom:22px; }
+    h1 { font-size:clamp(28px, 4vw, 46px); line-height:1; margin:0 0 9px; font-weight:500; }
+    .dek { margin:0; color:var(--muted); font-size:16px; }
+    .meta { text-align:right; color:var(--muted); font:12px Arial, sans-serif; line-height:1.7; white-space:nowrap; }
+    .layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(300px, 360px); gap:24px; align-items:start; }
+    .board-wrap { container-type:inline-size; display:flex; justify-content:center; align-items:center; min-width:0; min-height:520px; overflow:hidden; }
+    .board { --cell:clamp(18px, calc((100cqw - 22px) / 19), 48px); display:grid; width:max-content; max-width:100%; gap:1px; background:#111; border:2px solid #111; box-shadow:0 2px 0 rgba(0,0,0,.08); }
+    .cell { width:var(--cell); height:var(--cell); background:#fff; position:relative; cursor:pointer; font:700 clamp(15px, 2.5vw, 25px)/1 Arial, sans-serif; display:flex; align-items:center; justify-content:center; }
+    .cell.block { background:#111; cursor:default; }
+    .cell.selected { background:var(--blue-soft); }
+    .cell.cursor { background:#fff3b0; box-shadow:inset 0 0 0 2px #e4c94f; }
+    .cell.word-selected { background:#eaf3f8; }
+    .cell.correct { background:#e9e9e7; color:#555; box-shadow:none; }
+    .cell.flash-wrong { animation:wrongFlash 300ms ease-in-out; }
+    .cell.flash-correct { animation:correctFlash 600ms ease-in-out; }
+    @keyframes wrongFlash { 0%,100% { background:#fff; } 50% { background:#f5b7b7; } }
+    @keyframes correctFlash { 0%,100% { background:#e9e9e7; } 50% { background:#b9e7bd; } }
+    .cell.wrong { color:#a22; }
+    .cell .num { position:absolute; top:2px; left:3px; font:8px Arial, sans-serif; color:#222; }
+    .cell .letter { transform:translateY(2px); }
+    .panel { background:var(--paper); border:1px solid var(--rule); }
+    .panel-tabs { display:flex; border-bottom:1px solid var(--rule); }
+    .tab { flex:1; border:0; border-bottom:3px solid transparent; background:none; padding:14px 10px 11px; cursor:pointer; font:700 11px Arial, sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+    .tab.active { border-bottom-color:var(--ink); }
+    .clue-pane { padding:19px 20px 22px; }
+    .clue-label { color:var(--muted); font:700 11px Arial, sans-serif; letter-spacing:.1em; text-transform:uppercase; margin-bottom:9px; }
+    .clue { font-size:21px; line-height:1.3; min-height:56px; }
+    .entry-meta { color:var(--muted); font:12px Arial, sans-serif; margin-top:8px; }
+    .hint { margin-top:18px; padding:13px 14px; background:var(--wash); border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); font-size:16px; line-height:1.4; }
+    .hint strong { display:block; font:700 10px Arial, sans-serif; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px; color:var(--muted); }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:15px; }
+    .action { border:1px solid #aaa; background:#fff; padding:10px 13px; cursor:pointer; font:700 11px Arial, sans-serif; text-transform:uppercase; letter-spacing:.06em; }
+    .action.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+    .action:disabled { opacity:.4; cursor:not-allowed; }
+    .clue-list { max-height:380px; overflow:auto; }
+    .clue-group-title { padding:12px 18px 7px; color:var(--muted); font:700 10px Arial,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+    .clue-row { display:grid; grid-template-columns:34px 1fr; gap:6px; width:100%; border:0; background:none; text-align:left; padding:8px 18px; cursor:pointer; font-size:15px; line-height:1.25; }
+    .clue-row:hover, .clue-row.active { background:var(--blue-soft); }
+    .clue-row .num { font:700 12px Arial,sans-serif; color:var(--muted); }
+    .clue-row .answer-state { color:var(--green); font:700 11px Arial,sans-serif; margin-left:5px; }
+    .status { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--rule); padding:14px 18px; color:var(--muted); font:12px Arial,sans-serif; }
+    .complete { color:var(--green); font-weight:700; }
+    .howto { margin-top:22px; color:var(--muted); font:12px Arial,sans-serif; line-height:1.6; }
+    @media (max-width:820px) {
+      :root { --cell:32px; }
+      .masthead { padding:0 14px; gap:12px; }
+      .section { display:none; }
+      main { padding:18px 14px 34px; }
+      .intro { align-items:start; flex-direction:column; gap:8px; }
+      .meta { text-align:left; }
+      .layout { grid-template-columns:1fr; gap:20px; }
+      .board-wrap { min-height:auto; overflow:auto; justify-content:flex-start; padding-bottom:4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">The Master and Margarita</div>
+    <div class="section">Character crossword</div>
+    <div class="mast-spacer"></div>
+    <div class="timer" id="timer">00:00</div>
+    <button class="reset" id="reset">New puzzle</button>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Names from three worlds</h1>
+        <p class="dek">A book-club crossword on Bulgakov's unforgettable cast.</p>
+      </div>
+      <div class="meta"><span id="count">0 / 0 solved</span><br/>Hints begin at their hardest.</div>
+    </section>
+    <section class="layout">
+      <div class="board-wrap"><div id="board" class="board" aria-label="Crossword grid"></div></div>
+      <aside class="panel">
+        <div class="panel-tabs"><button class="tab active" data-tab="across">Across</button><button class="tab" data-tab="down">Down</button></div>
+        <div class="clue-pane">
+          <div class="clue-label" id="clue-label">1-Across</div>
+          <div class="clue" id="clue">Select a square to begin.</div>
+          <div class="entry-meta" id="entry-meta"></div>
+          <div class="hint" id="hint"><strong>Hardest hint</strong><span>Choose a square to reveal the first hint.</span></div>
+          <div class="actions">
+            <button class="action primary" id="next-hint">Next hint</button>
+            <button class="action" id="check">Check word</button>
+            <button class="action" id="reveal">Reveal word</button>
+          </div>
+        </div>
+        <div id="clue-list" class="clue-list"></div>
+        <div class="status"><span id="status">Choose a square.</span><span id="completion"></span></div>
+      </aside>
+    </section>
+    <p class="howto">Type letters directly into the grid. Use arrow keys to move, space to switch direction, and the hint controls when your book-club debate needs a nudge.</p>
+  </main>
+<script>
+// Embedded fallback keeps the app playable when opened directly from disk.
+const fallback = [
+  {"answer":"MARGARITA","aliases":["Margarita Nikolayevna"],"strand":"Moscow / supernatural","difficulty":"easy","hints":["She enters the novel's supernatural orbit after accepting a mysterious cream.","Her night flight over Moscow is one of the novel's most liberating images.","She becomes queen of a lavish ball hosted by the devil.","She is the beloved of the persecuted writer known only by his title.","She is the heroine named in the title."]},
+  {"answer":"MASTER","aliases":["the Master"],"strand":"Moscow / Yershalaim","difficulty":"easy","hints":["His manuscript survives even after he has tried to destroy it.","His historical novel centers on a Roman procurator and an itinerant philosopher.","He meets Ivan in a psychiatric clinic.","He is Margarita's beloved and a persecuted writer.","He is the unnamed writer called the _____."]},
+  {"answer":"WOLAND","aliases":["Satan","the foreign professor"],"strand":"Moscow / supernatural","difficulty":"easy","hints":["His entourage turns bureaucratic Moscow into a theater of judgment.","He predicts an unsettling death at Patriarch's Ponds.","He arrives in Moscow claiming expertise in black magic.","His retinue includes Korovyev, Azazello, Hella, and Behemoth.","He is the novel's devilish foreign visitor."]},
+  {"answer":"IVAN","aliases":["Ivan Bezdomny","Ivan Ponyryov","Homeless"],"strand":"Moscow","difficulty":"easy","hints":["A failed pursuit of a supernatural stranger begins his transformation.","He spends the night trying to warn the city about Woland.","His poetic identity is questioned by a more experienced writer.","He meets the Master while staying in a psychiatric clinic.","He is the first name of the poet Bezdomny."]},
+  {"answer":"PILATE","aliases":["Pontius Pilate"],"strand":"Yershalaim","difficulty":"easy","hints":["His greatest torment is not fear of death but fear of political consequences.","A headache shadows his encounter with a wandering philosopher.","He recognizes something compelling in the prisoner before him.","He presides over Yeshua's interrogation in the Master's novel.","He is the Roman procurator of Judea."]},
+  {"answer":"YESHUA","aliases":["Yeshua Ha-Notsri","Yeshua Ha-Nozri"],"strand":"Yershalaim","difficulty":"easy","hints":["He insists that cowardice is among humanity's greatest vices.","His conversation with Pilate reframes power as a matter of truth.","He travels with little more than his ideas and his compassion.","Levi Matvei becomes his devoted follower.","He is the philosopher at the center of the Master's historical novel."]},
+  {"answer":"KOROVYEV","aliases":["Korovyev-Fagot","Fagot"],"strand":"supernatural","difficulty":"medium","hints":["His many explanations are delivered with theatrical confidence and elastic truth.","He turns errands, payments, and official business into elaborate performances.","He often appears in a checked jacket and pince-nez.","He serves as Woland's flamboyant interpreter and accomplice.","He is also called Fagot."]},
+  {"answer":"BEHEMOTH","aliases":["Behemoth the cat"],"strand":"supernatural","difficulty":"easy","hints":["His comic violence makes him one of the retinue's most memorable agents.","He plays chess and handles firearms with equal insolence.","He causes chaos in the Variety Theater and in a currency store.","He is an enormous black cat who can walk on two legs.","His name is also that of a biblical monster."]},
+  {"answer":"AZAZELLO","aliases":["Azazello"],"strand":"supernatural","difficulty":"medium","hints":["His gift to Margarita changes her body and her night.","He is associated with a fanged smile and a lethal little weapon.","He helps escort Margarita toward Woland's world.","He acts as the retinue's red-haired enforcer.","His name begins with A and ends in -ELLO."]},
+  {"answer":"HELLA","aliases":["Hella"],"strand":"supernatural","difficulty":"medium","hints":["She belongs to the retinue but receives less theatrical attention than its clowns.","Her appearance is associated with the uncanny and the undead.","She helps maintain the strange household around Woland.","She is the vampire-like woman in Woland's entourage.","Her four-letter name begins and ends with the same letter."]},
+  {"answer":"ABADONNA","aliases":["Abadonna"],"strand":"supernatural","difficulty":"hard","hints":["His arrival is accompanied by an atmosphere in which life and death seem suspended.","He is deliberately kept at a distance from ordinary conversation.","His appearance is linked to destruction rather than comic spectacle.","He is a silent figure in Woland's circle.","His name resembles a traditional name for an angel of the abyss."]},
+  {"answer":"BERLIOZ","aliases":["Mikhail Alexandrovich Berlioz"],"strand":"Moscow","difficulty":"medium","hints":["His confidence in rational explanations makes him especially vulnerable to the chapter's opening prophecy.","He edits the literary organization known as MASSOLIT.","He debates religion and history with a young poet beside the Patriarch's Ponds.","He is the chairman who encounters Woland before Ivan does.","His surname echoes the French composer Hector Berlioz."]},
+  {"answer":"LATUNSKY","aliases":["Mstislav Lavrovich Latunsky"],"strand":"Moscow","difficulty":"hard","hints":["His apartment becomes the target of an unforgettable act of literary revenge.","He represents the critical establishment that helped destroy a writer's confidence.","Margarita remembers his role in the Master's suffering.","He is a critic who attacks the Master's work.","His surname begins with LAT- and ends with -SKY."]},
+  {"answer":"STRAVINSKY","aliases":["Dr. Stravinsky"],"strand":"Moscow","difficulty":"medium","hints":["He answers impossible events with calm clinical order.","His institution receives both Ivan and the Master.","He presides over a clinic where hallucination and reality are hard to separate.","He is the psychiatrist who listens to Ivan's account of Woland.","His name is shared with a famous twentieth-century composer."]},
+  {"answer":"BOSOI","aliases":["Nikanor Ivanovich Bosoi"],"strand":"Moscow","difficulty":"medium","hints":["An envelope of foreign currency turns an ordinary housing official into a fugitive.","His attempt to deny a suspicious payment is undermined by evidence appearing in his own apartment.","He is connected to the management of the building on Sadovaya Street.","He becomes one of Woland's bureaucratic victims.","His surname is a short five-letter word beginning with B."]},
+  {"answer":"VARENUKHA","aliases":["Ivan Savelyevich Varenukha"],"strand":"Moscow","difficulty":"hard","hints":["A trip to deliver a telegram becomes an encounter with the supernatural.","He is returned to the Variety Theater changed and unnaturally pale.","He works alongside Rimsky in the theater administration.","He is the Variety Theater administrator caught in Woland's disturbances.","His surname begins with V and contains the sequence -NUKHA."]},
+  {"answer":"LEVI","aliases":["Levi Matvei","Matthew Levi"],"strand":"Yershalaim","difficulty":"medium","hints":["He records and interprets the words of a teacher he cannot fully understand.","His devotion becomes both witness and burden after Yeshua's death.","He was once a tax collector.","He follows Yeshua and carries his message forward.","His short name is the first four letters of a common biblical surname."]},
+  {"answer":"AFRANIUS","aliases":["Afranius"],"strand":"Yershalaim","difficulty":"hard","hints":["His official duties place him close to Pilate's most sensitive decisions.","He speaks with the controlled discretion of a state operative.","He helps manage the aftermath of Yeshua's execution.","He heads Pilate's secret police.","His name contains the sequence -ANI- before ending in -US."]},
+  {"answer":"KAIFA","aliases":["Caiaphas","Joseph Caiaphas"],"strand":"Yershalaim","difficulty":"hard","hints":["He represents institutional religious authority in the Jerusalem chapters.","His position makes him a political counterweight to Pilate.","He rejects the possibility that Yeshua's message should go unpunished.","He is the high priest who opposes Yeshua.","His name is a transliteration of Caiaphas."]},
+  {"answer":"BANGA","aliases":["Banga"],"strand":"Yershalaim","difficulty":"hard","hints":["His loyalty offers Pilate a wordless refuge from public duty.","He senses his master's distress more clearly than most people around him.","He waits faithfully through the procurator's long torment.","He is Pilate's dog and companion.","His name has five letters and begins with B."]}
+];
+const PROGRESS_KEY='master-margarita-crossword-progress';
+let characters = [], puzzle = null, selected = null, direction = 'across', cursorIndex = 0, hintIndex = 0, correctEntries = new Set(), flashWrong = false, flashCorrect = false, elapsedBefore = 0, startedAt = Date.now(), timerId;
+const $ = s => document.querySelector(s);
+const norm = s => s.replace(/[^A-Z]/gi,'').toUpperCase();
+
+async function loadData(){
+  try { characters = await fetch('data/characters.json').then(r=>r.json()); }
+  catch(e) { characters = fallback; }
+  startPuzzle();
+}
+function startPuzzle(){
+  puzzle = makeGrid(characters);
+  selected = puzzle.entries[0]?.id || null; direction=puzzle.entries[0]?.dir || 'across'; cursorIndex=0; hintIndex=0; correctEntries=new Set(); flashWrong=false; flashCorrect=false; elapsedBefore=0; restoreProgress(); startedAt=Date.now()-elapsedBefore*1000;
+  render(); clearInterval(timerId); timerId=setInterval(updateTimer,1000); updateTimer();
+}
+function readStoredProgress(){
+  try{
+    const cookie=document.cookie.split('; ').find(row=>row.startsWith(PROGRESS_KEY+'='));
+    if(cookie) return JSON.parse(decodeURIComponent(cookie.slice(PROGRESS_KEY.length+1)));
+  }catch(_e){}
+  try{ const saved=localStorage.getItem(PROGRESS_KEY); return saved?JSON.parse(saved):null; }catch(_e){ return null; }
+}
+function saveProgress(){
+  if(!puzzle)return;
+  const values={}; for(const [key,data] of puzzle.cells) if(data.value) values[key]=data.value;
+  const state={values,correct:[...correctEntries],selected,direction,cursorIndex,hintIndex,elapsed:Math.floor((Date.now()-startedAt)/1000)};
+  const encoded=encodeURIComponent(JSON.stringify(state));
+  try{ document.cookie=`${PROGRESS_KEY}=${encoded}; max-age=31536000; path=/; SameSite=Lax`; }catch(_e){}
+  try{ localStorage.setItem(PROGRESS_KEY,JSON.stringify(state)); }catch(_e){}
+}
+function restoreProgress(){
+  const state=readStoredProgress(); if(!state)return;
+  Object.entries(state.values||{}).forEach(([key,value])=>{const data=puzzle.cells.get(key);if(data)data.value=value;});
+  correctEntries=new Set((state.correct||[]).map(Number).filter(id=>puzzle.entries.some(e=>e.id===id)));
+  if(puzzle.entries.some(e=>e.id===state.selected))selected=state.selected;
+  if(state.direction==='across'||state.direction==='down')direction=state.direction;
+  cursorIndex=Math.max(0,Math.min(entry().length-1,Number(state.cursorIndex)||0));
+  hintIndex=Math.max(0,Math.min(entry().item.hints.length-1,Number(state.hintIndex)||0));
+  elapsedBefore=Math.max(0,Number(state.elapsed)||0);
+}
+function clearProgress(){ try{document.cookie=`${PROGRESS_KEY}=; max-age=0; path=/; SameSite=Lax`; }catch(_e){} try{localStorage.removeItem(PROGRESS_KEY);}catch(_e){} }
+function makeGrid(items){
+  // Fixed Design C layout: all 20 documented characters in a real crossword grid.
+  const rows=17, cols=19, cells=new Map(), placed=[];
+  const byAnswer=new Map(items.map(item=>[norm(item.answer),item]));
+  const layout=[
+    ['AZAZELLO',0,5,'down'], ['YESHUA',1,11,'down'], ['PILATE',2,2,'across'],
+    ['STRAVINSKY',3,8,'down'], ['BEHEMOTH',4,2,'across'], ['HELLA',4,11,'across'],
+    ['MARGARITA',6,7,'across'], ['ABADONNA',6,15,'down'], ['BERLIOZ',7,0,'across'],
+    ['LATUNSKY',8,12,'down'], ['BANGA',8,14,'across'], ['VARENUKHA',9,4,'across'],
+    ['AFRANIUS',9,5,'down'], ['KOROVYEV',9,10,'down'], ['BOSOI',10,14,'across'],
+    ['MASTER',11,0,'across'], ['WOLAND',13,1,'across'], ['KAIFA',13,14,'across'],
+    ['IVAN',13,16,'down'], ['LEVI',16,8,'across']
+  ];
+  function key(r,c){return r+','+c;}
+  function put(answer,row,col,dir){
+    const item=byAnswer.get(answer); if(!item) return;
+    const id=placed.length, entry={id,item,row,col,dir,length:answer.length}; placed.push(entry);
+    for(let i=0;i<answer.length;i++){
+      const r=row+(dir==='down'?i:0), c=col+(dir==='across'?i:0), k=key(r,c);
+      const existing=cells.get(k);
+      cells.set(k,{letter:answer[i],entries:[...(existing?.entries||[]),id]});
+    }
+  }
+  layout.forEach(([answer,row,col,dir])=>put(answer,row,col,dir));
+  placed.forEach(e=>{e.number=numberAt(e.row,e.col,e.dir,placed);});
+  return {cells,entries:placed,rows,cols};
+}
+function numberAt(r,c,d,entries){ const starts=entries.filter(e=>e.row===r&&e.col===c); return Math.min(...starts.map(e=>entries.indexOf(e)+1)); }
+function entry(){ return puzzle.entries.find(e=>e.id===selected) || puzzle.entries[0]; }
+function cellFor(e,i){ return {r:e.row+(e.dir==='down'?i:0),c:e.col+(e.dir==='across'?i:0)}; }
+function render(){ renderBoard(); renderClue(); renderList(); updateCount(); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===direction)); }
+function renderBoard(){
+  const board=$('#board'); board.innerHTML=''; board.style.gridTemplateColumns=`repeat(${puzzle.cols}, var(--cell))`;
+  const e=entry(); const cursorCell=e ? cellFor(e, cursorIndex) : null;
+  for(let r=0;r<puzzle.rows;r++) for(let c=0;c<puzzle.cols;c++){
+    const div=document.createElement('div'); const data=puzzle.cells.get(r+','+c); div.className='cell'+(data?'':' block');
+    if(data){ const active=data.entries.includes(selected); const same=data.entries.some(id=>puzzle.entries[id].dir===direction&&puzzle.entries[id].id===selected); const correct=data.entries.some(id=>correctEntries.has(id)); if(active) div.classList.add('word-selected'); if(same) div.classList.add('selected'); if(cursorCell?.r===r&&cursorCell?.c===c) div.classList.add('cursor'); if(correct) div.classList.add('correct'); if(flashCorrect&&correct) div.classList.add('flash-correct'); if(flashWrong&&active) div.classList.add('flash-wrong');
+      const n=puzzle.entries.find(x=>x.row===r&&x.col===c); if(n){const num=document.createElement('span');num.className='num';num.textContent=n.number;div.append(num);}
+      const letter=document.createElement('span');letter.className='letter';letter.textContent=data.value||'';div.append(letter); div.onclick=()=>selectCell(r,c);
+    } board.append(div);
+  }
+}
+function renderClue(){ const e=entry(); if(!e)return; const label=e.number+'-'+(e.dir==='across'?'Across':'Down'); $('#clue-label').textContent=label; $('#clue').textContent=e.item.hints[hintIndex] || e.item.hints[0]; $('#entry-meta').textContent=`${e.length} letters · ${e.item.strand}`; $('#hint').innerHTML=`<strong>${hintIndex===0?'Hardest hint':'Hint '+(hintIndex+1)+' of '+e.item.hints.length}</strong><span>${e.item.hints[hintIndex]}</span>`; $('#next-hint').disabled=hintIndex>=e.item.hints.length-1; }
+function renderList(){ const list=$('#clue-list'); list.innerHTML=''; const dir=direction; const title=document.createElement('div');title.className='clue-group-title';title.textContent=dir;list.append(title); puzzle.entries.filter(e=>e.dir===dir).sort((a,b)=>a.number-b.number).forEach(e=>{const b=document.createElement('button');b.className='clue-row'+(e.id===selected?' active':'');const mark=correctEntries.has(e.id)?'✓':'';b.innerHTML=`<span class="num">${e.number}</span><span>${e.item.hints[0]} <span class="answer-state" data-state="${e.id}">${mark}</span></span>`;b.onclick=()=>{selected=e.id;direction=e.dir;cursorIndex=0;hintIndex=0;render();};list.append(b);}); }
+function cellIndex(e,r,c){ for(let i=0;i<e.length;i++){const p=cellFor(e,i);if(p.r===r&&p.c===c)return i;} return 0; }
+function selectCell(r,c){
+  const data=puzzle.cells.get(r+','+c); if(!data)return;
+  let id=data.entries.find(id=>puzzle.entries[id].dir===direction);
+  if(id===undefined){ direction=direction==='across'?'down':'across'; id=data.entries.find(id=>puzzle.entries[id].dir===direction); }
+  const next=puzzle.entries[id];
+  if(next && next.id===selected) cursorIndex=cellIndex(next,r,c); else { selected=id; cursorIndex=0; }
+  hintIndex=0; render(); saveProgress();
+}
+function switchDirection(next){
+  const current=entry();
+  const target=next || (direction==='across'?'down':'across');
+  let candidate;
+  if(current){
+    for(let i=0;i<current.length&&!candidate;i++){
+      const p=cellFor(current,i), data=puzzle.cells.get(p.r+','+p.c);
+      candidate=data?.entries.map(id=>puzzle.entries[id]).find(e=>e.dir===target);
+    }
+  }
+  const fallbackEntry=puzzle.entries.find(e=>e.dir===target);
+  direction=target; selected=(candidate||fallbackEntry)?.id ?? selected; cursorIndex=0; hintIndex=0; render(); saveProgress();
+}
+function updateCount(){ const solved=puzzle.entries.filter(e=>e.item.answer===readEntry(e)).length; $('#count').textContent=`${solved} / ${puzzle.entries.length} solved`; $('#completion').textContent=solved===puzzle.entries.length?'Complete':' '; }
+function readEntry(e){ return Array.from({length:e.length},(_,i)=>{const p=cellFor(e,i);return puzzle.cells.get(p.r+','+p.c)?.value||''}).join(''); }
+function writeLetter(ch){ const e=entry(); if(!e||correctEntries.has(e.id))return; const p=cellFor(e,cursorIndex); const data=puzzle.cells.get(p.r+','+p.c); if(data?.entries.some(id=>correctEntries.has(id)))return; if(data){data.value=ch; if(cursorIndex<e.length-1) cursorIndex++; renderBoard(); updateCount(); saveProgress();} }
+function eraseLetter(){ const e=entry(); if(!e||correctEntries.has(e.id))return; const p=cellFor(e,cursorIndex); const data=puzzle.cells.get(p.r+','+p.c); if(data?.entries.some(id=>correctEntries.has(id)))return; if(data?.value&&cursorIndex>0){data.value='';cursorIndex--;} else if(data){data.value='';} renderBoard(); updateCount(); saveProgress(); }
+function nextHint(){const e=entry(); if(hintIndex<e.item.hints.length-1){hintIndex++;renderClue();saveProgress();}}
+function reveal(){const e=entry(); for(let i=0;i<e.length;i++){const p=cellFor(e,i);puzzle.cells.get(p.r+','+p.c).value=e.item.answer[i];}render();saveProgress();}
+function check(){
+  const e=entry(); if(!e)return;
+  if(correctEntries.has(e.id)){ $('#status').textContent='This word is locked in.'; return; }
+  if(readEntry(e)===e.item.answer){ correctEntries.add(e.id); flashCorrect=true; renderBoard(); saveProgress(); $('#status').textContent='Correct — word locked in.'; setTimeout(()=>{flashCorrect=false;render();},600); return; }
+  flashWrong=true; renderBoard(); $('#status').textContent='Not quite. Try again.';
+  setTimeout(()=>{flashWrong=false;renderBoard();},300);
+}
+function updateTimer(){const s=Math.floor((Date.now()-startedAt)/1000);$('#timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+
+document.addEventListener('keydown',e=>{if(/^[a-zA-Z]$/.test(e.key)){writeLetter(e.key.toUpperCase());e.preventDefault();} else if(e.key==='Backspace'){eraseLetter();e.preventDefault();} else if(e.key===' '){switchDirection();e.preventDefault();} else if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){const e1=entry(); if(!e1)return; const step=e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1; cursorIndex=Math.max(0,Math.min(e1.length-1,cursorIndex+step)); renderBoard();e.preventDefault();}});
+$('#next-hint').onclick=nextHint; $('#reveal').onclick=reveal; $('#check').onclick=check; $('#reset').onclick=()=>{clearProgress();startPuzzle();}; document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchDirection(t.dataset.tab));
+loadData();
+</script>
+</body>
+</html>

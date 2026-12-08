@@ -1,0 +1,39 @@
+DESIGN B - FULLER CROSSWORD
+seed=22  requested=16  placed=16  size=17x16
+# = block / unused cell; letters show the actual intersecting entries
+
+#####M##########
+###IVAN####Y####
+#####S#####E####
+#####T##S##S####
+##BEHEMOTH#HELLA
+##E##R##R##U####
+##R####MARGARITA
+WOLAND##V######Z
+##I#####I###L##A
+##O#VARENUKHA##Z
+##Z##B##S#O#T##E
+#####A##K#R#U##L
+###B#D##Y#O#N##L
+###O#O####V#S##O
+###S#N####Y#K###
+###O#N####E#Y###
+##PILATE##V#####
+
+PLACEMENTS (row, col are zero-based in this trimmed grid)
+01 D MASTER     start=(0,5)
+02 A IVAN       start=(1,3)
+03 D YESHUA     start=(1,11)
+04 D STRAVINSKY start=(3,8)
+05 A BEHEMOTH   start=(4,2)
+06 D BERLIOZ    start=(4,2)
+07 A HELLA      start=(4,11)
+08 A MARGARITA  start=(6,7)
+09 D AZAZELLO   start=(6,15)
+10 A WOLAND     start=(7,0)
+11 D LATUNSKY   start=(8,12)
+12 A VARENUKHA  start=(9,4)
+13 D ABADONNA   start=(9,5)
+14 D KOROVYEV   start=(9,10)
+15 D BOSOI      start=(12,3)
+16 A PILATE     start=(16,2)
