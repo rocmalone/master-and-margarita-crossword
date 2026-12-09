@@ -101,7 +101,7 @@
     </section>
     <section class="layout">
       <aside class="character-panel">
-        <div class="character-heading">Character spellings</div>
+        <div class="character-heading">Grid = Pevear / Volokhonsky</div>
         <div id="character-list" class="character-list" aria-label="Character names"></div>
       </aside>
       <div class="board-wrap"><div id="board" class="board" aria-label="Crossword grid"></div></div>
@@ -152,6 +152,11 @@ const PROGRESS_KEY='master-margarita-crossword-progress';
 let characters = [], puzzle = null, selected = null, direction = 'across', cursorIndex = 0, hintIndex = 0, correctEntries = new Set(), flashWrong = false, flashCorrect = false, elapsedBefore = 0, startedAt = Date.now(), timerId;
 const $ = s => document.querySelector(s);
 const norm = s => s.replace(/[^A-Z]/gi,'').toUpperCase();
+const pvNames = Object.freeze({
+  IVAN:'IVAN PONYRYOV', PILATE:'PONTIUS PILATE', YESHUA:'YESHUA HA-NOZRI',
+  KOROVYEV:'KOROVIEV', ABADONNA:'ABADDON', BOSOI:'BOSOY',
+  LEVI:'LEVI MATVEI', AFRANIUS:'APHRANIUS'
+});
 
 async function loadData(){
   try { characters = await fetch('data/characters.json').then(r=>r.json()); }
@@ -224,7 +229,7 @@ function renderCharacters(){
   const list=$('#character-list'); if(!list)return; list.innerHTML='';
   characters.forEach(item=>{
     const row=document.createElement('div'); row.className='character-row';
-    const name=document.createElement('span'); name.textContent=item.answer;
+    const name=document.createElement('span'); name.textContent=pvNames[item.answer]&&pvNames[item.answer]!==item.answer?`${item.answer} = ${pvNames[item.answer]}`:item.answer;
     const state=document.createElement('span'); state.className='character-state';
     const locked=puzzle?.entries.some(e=>e.item.answer===item.answer&&correctEntries.has(e.id)); state.textContent=locked?'✓':'';
     row.append(name,state); list.append(row);

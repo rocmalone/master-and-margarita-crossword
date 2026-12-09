@@ -71,6 +71,21 @@
 - The interface reveals the first hint by default, then exposes the next hint only when the player asks for help.
 - The final hint should be the most accessible clue and may identify the character's role directly.
 
+## Pevear–Volokhonsky name display
+
+The crossword grid keeps its existing canonical entries, while the live name list shows translation-specific spellings as `grid entry = Pevear–Volokhonsky form` when they differ:
+
+| Grid entry | Pevear–Volokhonsky display |
+|---|---|
+| IVAN | IVAN PONYRYOV |
+| PILATE | PONTIUS PILATE |
+| YESHUA | YESHUA HA-NOZRI |
+| KOROVYEV | KOROVIEV |
+| ABADONNA | ABADDON |
+| BOSOI | BOSOY |
+| LEVI | LEVI MATVEI |
+| AFRANIUS | APHRANIUS |
+
 ## Deferred characters
 
 These are important supporting figures but are better reserved for a larger or advanced puzzle: Natasha, Frieda, Baron Meigel, Stepan Likhodeyev, Rimsky, Bengalsky, Aloisy Mogarych, Annushka, Nikolai Ivanovich, Mark Krysoboy, and Pontius Pilate’s executioners Dismas and Gestas.
