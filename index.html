@@ -24,8 +24,13 @@
     h1 { font-size:clamp(28px, 4vw, 46px); line-height:1; margin:0 0 9px; font-weight:500; }
     .dek { margin:0; color:var(--muted); font-size:16px; }
     .meta { text-align:right; color:var(--muted); font:12px Arial, sans-serif; line-height:1.7; white-space:nowrap; }
-    .layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(300px, 360px); gap:24px; align-items:start; }
-    .board-wrap { container-type:inline-size; display:flex; justify-content:center; align-items:center; min-width:0; min-height:520px; overflow:hidden; }
+    .layout { display:grid; grid-template-columns:minmax(170px, 200px) minmax(0, 1fr) minmax(300px, 360px); grid-template-areas:"characters board panel"; gap:24px; align-items:start; }
+    .character-panel { grid-area:characters; background:var(--paper); border:1px solid var(--rule); min-width:0; }
+    .character-heading { padding:15px 15px 11px; border-bottom:1px solid var(--rule); color:var(--muted); font:700 10px Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+    .character-list { max-height:620px; overflow:auto; }
+    .character-row { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:8px 12px; border-bottom:1px solid #eee; font:600 12px Arial,sans-serif; letter-spacing:.02em; }
+    .character-row .character-state { color:var(--green); font-weight:700; }
+    .board-wrap { grid-area:board; container-type:inline-size; display:flex; justify-content:center; align-items:center; min-width:0; min-height:520px; overflow:hidden; }
     .board { --cell:clamp(18px, calc((100cqw - 22px) / 19), 48px); display:grid; width:max-content; max-width:100%; gap:1px; background:#111; border:2px solid #111; box-shadow:0 2px 0 rgba(0,0,0,.08); }
     .cell { width:var(--cell); height:var(--cell); background:#fff; position:relative; cursor:pointer; font:700 clamp(15px, 2.5vw, 25px)/1 Arial, sans-serif; display:flex; align-items:center; justify-content:center; }
     .cell.block { background:#111; cursor:default; }
@@ -40,7 +45,7 @@
     .cell.wrong { color:#a22; }
     .cell .num { position:absolute; top:2px; left:3px; font:8px Arial, sans-serif; color:#222; }
     .cell .letter { transform:translateY(2px); }
-    .panel { background:var(--paper); border:1px solid var(--rule); }
+    .panel { grid-area:panel; background:var(--paper); border:1px solid var(--rule); min-width:0; }
     .panel-tabs { display:flex; border-bottom:1px solid var(--rule); }
     .tab { flex:1; border:0; border-bottom:3px solid transparent; background:none; padding:14px 10px 11px; cursor:pointer; font:700 11px Arial, sans-serif; letter-spacing:.1em; text-transform:uppercase; }
     .tab.active { border-bottom-color:var(--ink); }
@@ -63,6 +68,9 @@
     .status { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--rule); padding:14px 18px; color:var(--muted); font:12px Arial,sans-serif; }
     .complete { color:var(--green); font-weight:700; }
     .howto { margin-top:22px; color:var(--muted); font:12px Arial,sans-serif; line-height:1.6; }
+    @media (max-width:1100px) and (min-width:821px) {
+      .layout { grid-template-columns:minmax(150px, 180px) minmax(0, 1fr); grid-template-areas:"characters board" "characters panel"; }
+    }
     @media (max-width:820px) {
       :root { --cell:32px; }
       .masthead { padding:0 14px; gap:12px; }
@@ -70,7 +78,7 @@
       main { padding:18px 14px 34px; }
       .intro { align-items:start; flex-direction:column; gap:8px; }
       .meta { text-align:left; }
-      .layout { grid-template-columns:1fr; gap:20px; }
+      .layout { grid-template-columns:1fr; grid-template-areas:"board" "panel" "characters"; gap:20px; }
       .board-wrap { min-height:auto; overflow:auto; justify-content:flex-start; padding-bottom:4px; }
     }
   </style>
@@ -92,6 +100,10 @@
       <div class="meta"><span id="count">0 / 0 solved</span><br/>Hints begin at their hardest.</div>
     </section>
     <section class="layout">
+      <aside class="character-panel">
+        <div class="character-heading">Character spellings</div>
+        <div id="character-list" class="character-list" aria-label="Character names"></div>
+      </aside>
       <div class="board-wrap"><div id="board" class="board" aria-label="Crossword grid"></div></div>
       <aside class="panel">
         <div class="panel-tabs"><button class="tab active" data-tab="across">Across</button><button class="tab" data-tab="down">Down</button></div>
@@ -207,7 +219,17 @@ function makeGrid(items){
 function numberAt(r,c,d,entries){ const starts=entries.filter(e=>e.row===r&&e.col===c); return Math.min(...starts.map(e=>entries.indexOf(e)+1)); }
 function entry(){ return puzzle.entries.find(e=>e.id===selected) || puzzle.entries[0]; }
 function cellFor(e,i){ return {r:e.row+(e.dir==='down'?i:0),c:e.col+(e.dir==='across'?i:0)}; }
-function render(){ renderBoard(); renderClue(); renderList(); updateCount(); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===direction)); }
+function render(){ renderCharacters(); renderBoard(); renderClue(); renderList(); updateCount(); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===direction)); }
+function renderCharacters(){
+  const list=$('#character-list'); if(!list)return; list.innerHTML='';
+  characters.forEach(item=>{
+    const row=document.createElement('div'); row.className='character-row';
+    const name=document.createElement('span'); name.textContent=item.answer;
+    const state=document.createElement('span'); state.className='character-state';
+    const locked=puzzle?.entries.some(e=>e.item.answer===item.answer&&correctEntries.has(e.id)); state.textContent=locked?'✓':'';
+    row.append(name,state); list.append(row);
+  });
+}
 function renderBoard(){
   const board=$('#board'); board.innerHTML=''; board.style.gridTemplateColumns=`repeat(${puzzle.cols}, var(--cell))`;
   const e=entry(); const cursorCell=e ? cellFor(e, cursorIndex) : null;
